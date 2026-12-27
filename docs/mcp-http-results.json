@@ -1,0 +1,40 @@
+{
+  "runAt": "2026-12-27T03:55:54.082Z",
+  "transport": "Streamable HTTP",
+  "scope": "Local isolated SQLite workspace",
+  "passed": true,
+  "tools": [
+    {
+      "name": "search_restaurants",
+      "elapsedMs": 67
+    },
+    {
+      "name": "get_menu",
+      "elapsedMs": 14
+    },
+    {
+      "name": "add_to_cart",
+      "elapsedMs": 27
+    },
+    {
+      "name": "view_cart",
+      "elapsedMs": 9
+    },
+    {
+      "name": "preview_order",
+      "elapsedMs": 20
+    },
+    {
+      "name": "place_order",
+      "elapsedMs": 21
+    },
+    {
+      "name": "track_order",
+      "elapsedMs": 9
+    },
+    {
+      "name": "cancel_order",
+      "elapsedMs": 16
+    }
+  ]
+}

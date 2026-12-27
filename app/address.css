@@ -1,0 +1,15 @@
+.address-book{margin-top:26px;max-width:620px}
+.address-card{padding:14px 17px;margin:10px 0;border:1px solid #e1dfd2;border-radius:16px;background:#fffdf8}
+.address-card p{color:#687465;margin:5px 0}
+.address-card .chips{margin:10px 0 0}
+.address-book .profile-form{margin-top:14px}
+.order-progress{display:flex;flex-wrap:wrap;gap:7px;padding:0;margin:15px 0;list-style:none}
+.order-progress li{display:flex;align-items:center;gap:5px;border:1px solid #deddd1;border-radius:20px;padding:5px 8px;color:#687465;font-size:10px;font-weight:700}
+.order-progress li.reached{background:#e7eddf;color:#31513a;border-color:#b9cbb1}
+.progress-dot{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#ece9df}
+.reached .progress-dot{background:#31513a;color:white}
+.chat-input{flex-wrap:wrap}
+.voice-note{width:100%;color:#687465;padding:0 8px 5px}
+.memory-strip{background:#edf0e4;border:1px solid #dce3d0;border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.memory-strip h3{margin-top:5px}
+.memory-strip .chips{margin:9px 0}

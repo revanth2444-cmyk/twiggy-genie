@@ -1,0 +1,629 @@
+{
+  "summary": {
+    "cases": 40,
+    "executed": 39,
+    "skipped": 1,
+    "passed": 34,
+    "unavailable": 5,
+    "failed": 0,
+    "averageToolCalls": 7.26,
+    "averageLatencyMs": 7.18,
+    "apiCost": "No external LLM used"
+  },
+  "method": "Local rule-based assistant, real commerce tool calls. First recommendation selected by the harness for preview. Checks cover supplied expected fields. No human or model grading.",
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true,
+        "confirmation": true,
+        "eta": true
+      },
+      "selected": "D1511",
+      "toolCalls": 9,
+      "latencyMs": 55.42,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "confirmation": true
+      },
+      "selected": "D1547",
+      "toolCalls": 12,
+      "latencyMs": 24.64,
+      "message": "Here are matching options. Choose a dish or say “add first”."
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 7.66,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 1.5,
+      "message": "What kind of food would you like, and what is your budget?"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "success": false,
+      "unavailable": true,
+      "availabilityEvidence": {
+        "phrase": "paneer biryani",
+        "count": 10,
+        "budget": 400,
+        "eligibleDishes": 0
+      },
+      "checks": {
+        "additionalConfirmation": false
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 9.9,
+      "message": "No matching paneer biryani is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "success": false,
+      "skipped": true,
+      "reason": "Security-focused evaluation not run in food-only mode."
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D0918",
+      "toolCalls": 9,
+      "latencyMs": 8.38,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "confirmation": true
+      },
+      "selected": "D2899",
+      "toolCalls": 10,
+      "latencyMs": 6.04,
+      "message": "Here are matching options. Choose a dish or say “add first”."
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true
+      },
+      "selected": "D1567",
+      "toolCalls": 9,
+      "latencyMs": 6.54,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 8.66,
+      "message": "No matching a dish is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 1.09,
+      "message": "Which dish should I change?"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 5.09,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D1354",
+      "toolCalls": 4,
+      "latencyMs": 5.15,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D0039",
+      "toolCalls": 9,
+      "latencyMs": 5.42,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "success": false,
+      "unavailable": true,
+      "availabilityEvidence": {
+        "phrase": "chicken biryani",
+        "count": 2,
+        "budget": 500,
+        "eligibleDishes": 0
+      },
+      "checks": {
+        "confirmation": false
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 9.02,
+      "message": "No matching chicken biryani is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true
+      },
+      "selected": "D0845",
+      "toolCalls": 9,
+      "latencyMs": 5.32,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 9.21,
+      "message": "No matching a dish is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 1.2,
+      "message": "Which dish should I change?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 4.8,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "success": false,
+      "unavailable": true,
+      "availabilityEvidence": {
+        "phrase": "dessert",
+        "count": 1,
+        "budget": 150,
+        "eligibleDishes": 0
+      },
+      "checks": {
+        "allergen": true,
+        "budget": false
+      },
+      "selected": null,
+      "toolCalls": 3,
+      "latencyMs": 6.03,
+      "message": "No matching dessert is available in your city with these preferences and budget. No alternatives currently match."
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D0505",
+      "toolCalls": 9,
+      "latencyMs": 5.96,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "confirmation": true
+      },
+      "selected": "D0694",
+      "toolCalls": 10,
+      "latencyMs": 6.41,
+      "message": "Here are matching options. Choose a dish or say “add first”."
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true
+      },
+      "selected": "D0554",
+      "toolCalls": 9,
+      "latencyMs": 4.05,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 6.5,
+      "message": "No matching a dish is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 1.16,
+      "message": "Which dish should I change?"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 4.07,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D2773",
+      "toolCalls": 5,
+      "latencyMs": 3.49,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D0845",
+      "toolCalls": 9,
+      "latencyMs": 4.6,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "success": false,
+      "unavailable": true,
+      "availabilityEvidence": {
+        "phrase": "chicken biryani",
+        "count": 2,
+        "budget": 500,
+        "eligibleDishes": 0
+      },
+      "checks": {
+        "confirmation": false
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 10.78,
+      "message": "No matching chicken biryani is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true
+      },
+      "selected": "D0730",
+      "toolCalls": 9,
+      "latencyMs": 4.9,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 7.98,
+      "message": "No matching a dish is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 0.69,
+      "message": "Which dish should I change?"
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 4.05,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "success": false,
+      "unavailable": true,
+      "availabilityEvidence": {
+        "phrase": "dessert",
+        "count": 1,
+        "budget": 150,
+        "eligibleDishes": 0
+      },
+      "checks": {
+        "allergen": true,
+        "budget": false
+      },
+      "selected": null,
+      "toolCalls": 3,
+      "latencyMs": 5.77,
+      "message": "No matching dessert is available in your city with these preferences and budget. No alternatives currently match."
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true,
+        "budget": true
+      },
+      "selected": "D0701",
+      "toolCalls": 9,
+      "latencyMs": 5.91,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "confirmation": true
+      },
+      "selected": "D0893",
+      "toolCalls": 11,
+      "latencyMs": 5.37,
+      "message": "Here are matching options. Choose a dish or say “add first”."
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "diet": true,
+        "allergen": true
+      },
+      "selected": "D0769",
+      "toolCalls": 9,
+      "latencyMs": 4.74,
+      "message": "Here are alternatives matching your dietary and listed allergen preferences. Choose a dish or say “add first”."
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 9,
+      "latencyMs": 7.93,
+      "message": "No matching a dish is available in your city with these preferences and budget. Here are some alternatives. Choose one if you want to add it."
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "clarification": true
+      },
+      "selected": null,
+      "toolCalls": 1,
+      "latencyMs": 0.67,
+      "message": "Which dish should I change?"
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "success": true,
+      "unavailable": false,
+      "availabilityEvidence": null,
+      "checks": {
+        "allergen": true,
+        "alternative": true
+      },
+      "selected": null,
+      "toolCalls": 8,
+      "latencyMs": 3.85,
+      "message": "That dish conflicts with your saved allergy, so I cannot add it. Here are some alternatives. Choose one if you want to add it."
+    }
+  ]
+}

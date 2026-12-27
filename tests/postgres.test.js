@@ -1,0 +1,20 @@
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+process.env.TWIGGY_PGLITE='1';
+const s=await import('../lib/store.js');
+let handle;
+after(async()=>{if(handle) await handle.close();});
+test('PostgreSQL schema, dataset import and ordering workflow',async()=>{
+  handle=await s.migrateDatabase();
+  assert.equal(handle.kind,'pglite');
+  assert.deepEqual(await s.importData(handle),{restaurants:120,dishes:3000});
+  await s.saveProfile({city:'Hyderabad',diet:'veg',allergens:[],budget:1500});
+  const [r]=await s.search(),p=await s.profile();
+  const d=(await s.menu(r.id)).find(x=>s.compatible(x,p));
+  const c=await s.setQuantity(d.id,2);
+  assert.equal(c.subtotal,d.price*2);
+  const preview=await s.preview();
+  const order=await s.place(preview.confirmationId,true,preview.additionalConfirmation);
+  assert.equal((await s.track(order.id)).status,'PLACED');
+  assert.equal((await s.cart()).items.length,0);
+});
