@@ -1,36 +1,161 @@
-# Architecture
+# Twiggy Genie Architecture
+
+## Overview
+
+Twiggy Genie provides a browser-based conversational workspace and an authenticated MCP interface over a shared commerce service.
 
 ```mermaid
 flowchart TD
-  UI[Next.js workspace] --> API[Local API and chat stream]
-  MCP[MCP client] --> HTTP[Stateless MCP endpoint]
-  API --> Agent[Genie]
-  Agent --> Tools[Shared tool registry]
-  HTTP --> Tools
-  API --> Commerce[Commerce service]
-  Tools --> Commerce
-  Commerce --> DB[(SQLite or PostgreSQL)]
-  Agent --> Provider[Optional AI provider]
+    Browser[Next.js browser UI] --> API[Next.js API routes]
+    MCPClient[External MCP client] --> MCP[Stateless Streamable HTTP MCP]
+    API --> Genie[Genie conversation engine]
+    Genie --> Registry[Shared tool registry]
+    MCP --> Registry
+    API --> Commerce[Commerce service]
+    Registry --> Commerce
+    Commerce --> DB[(SQLite or PostgreSQL)]
+    Genie --> Provider[Optional AI provider]
+    DB --> Catalogue[Restaurant and dish catalogue]
 ```
 
 ## Components
 
-`lib/store.js` owns menu queries, dietary matching, pricing, cart, previews and simulated orders. `lib/database.js` provides asynchronous SQLite and PostgreSQL adapters and schema creation. The source data is imported into shared, read-only restaurant and dish tables, with original IDs preserved. MCP evaluation users receive opaque user IDs and high-entropy bearer tokens; only token hashes are stored. Async request context scopes profiles, carts, addresses, previews and orders to the authenticated user.
+| Component | Responsibility |
+|---|---|
+| Next.js UI | Browser workspace and guided demonstration |
+| API routes | Browser actions, chat streaming, health and evaluator token issuance |
+| `lib/genie.js` | Rule-based conversational assistant and multi-turn handling |
+| `lib/tools.js` | Eight MCP tool schemas and shared dispatch |
+| `app/mcp/route.js` | Stateless MCP HTTP transport |
+| `lib/store.js` | Restaurant search, menus, dietary matching, pricing, carts and orders |
+| `lib/database.js` | SQLite and PostgreSQL database adapters |
+| `lib/provider.js` | Optional OpenAI-compatible provider integration |
 
-`lib/tools.js` defines the eight tool schemas and dispatches to the commerce service. `app/mcp/route.js` uses the official SDK's stateless HTTP transport. `lib/genie.js` supplies the deterministic assistant. `lib/provider.js` optionally streams an OpenAI-compatible completion and executes shared tools. The chat route streams events to the browser.
+The browser Genie and MCP endpoint call the shared commerce capabilities rather than maintaining separate ordering implementations.
 
-## Order flow
+## Conceptual data model
 
-The user adds dishes from one restaurant. Preview recalculates the current cart and stores its summary. Preview creates a random confirmation ID and stores only its SHA-256 hash. Confirming requires that ID, claims it once inside a transaction, creates the order and clears the user cart. A preview expires after five minutes and cannot be replayed. The simulator derives status from the order timestamp, so no background worker is required.
+The following diagram represents the logical relationships and ownership boundaries. It is a conceptual model, not a verbatim SQL migration listing.
 
-## Data and estimates
+```mermaid
+erDiagram
+    EVALUATION_USER ||--|| PROFILE : owns
+    EVALUATION_USER ||--o{ ADDRESS : saves
+    EVALUATION_USER ||--o{ CART_ITEM : owns
+    EVALUATION_USER ||--o{ ORDER : places
+    EVALUATION_USER ||--o{ ORDER_PREVIEW : creates
+    EVALUATION_USER ||--o{ AUTH_TOKEN : receives
+    RESTAURANT ||--o{ DISH : offers
+    RESTAURANT ||--o{ CART_ITEM : contains
+    DISH ||--o{ CART_ITEM : selected_as
+    ORDER ||--|{ ORDER_ITEM : contains
+    DISH ||--o{ ORDER_ITEM : ordered_as
 
-Restaurant descriptions and menu names are displayed as data. Dietary classification and allergen lists come from the source dataset. Empty allergen lists are unknown for restricted profiles. The ETA uses great-circle distance from a selected address when coordinates are available, at an assumed 18 km/h. Without coordinates it assumes 3 km. Delivery and tax are local assumptions.
+    EVALUATION_USER {
+        string id
+    }
+    PROFILE {
+        string user_id
+        string diet
+        string city
+        number budget
+        json allergens
+    }
+    AUTH_TOKEN {
+        string user_id
+        string token_hash
+        datetime expires_at
+    }
+    ADDRESS {
+        string user_id
+        string address_id
+        number latitude
+        number longitude
+    }
+    RESTAURANT {
+        string id
+        json data
+    }
+    DISH {
+        string id
+        string restaurant_id
+        json data
+    }
+    CART_ITEM {
+        string user_id
+        string dish_id
+        number quantity
+    }
+    ORDER_PREVIEW {
+        string user_id
+        string confirmation_hash
+        datetime expires_at
+    }
+    ORDER {
+        string id
+        string user_id
+        string status
+        number total
+    }
+    ORDER_ITEM {
+        string order_id
+        string dish_id
+        number quantity
+        number price
+    }
+```
 
-## Deployment scope
+## Authentication and isolation
 
-SQLite is intended for local use. PostgreSQL is selected when `DATABASE_URL` is configured and requires the migration and seed commands. MCP evaluation authentication and tenant-scoped commerce records are implemented. The browser demo retains a local demo workspace. Vercel builds require persistent PostgreSQL through `DATABASE_URL`; live Neon and Vercel deployment still require verification.
+Evaluation users are created through `POST /api/eval/token`.
+
+The server issues a high-entropy bearer token and stores its hash rather than the raw token. Authentication resolves the owning evaluator identity and establishes request-scoped user context.
+
+Profiles, addresses, carts, previews and orders are scoped to the authenticated evaluator. Restaurant and dish catalogue records are shared, read-only reference data.
+
+The browser demonstration workspace is separate from the evaluator account flow.
+
+## Order lifecycle
+
+1. The user searches restaurants and menus.
+2. The user adds compatible dishes to a cart.
+3. The commerce service calculates subtotal, delivery fee, tax and total.
+4. `preview_order` records a snapshot and returns a random confirmation identifier.
+5. Only the identifier hash is stored.
+6. `place_order` validates ownership, expiry, cart snapshot and confirmation state.
+7. The confirmation is claimed once and the simulated order is created.
+8. The cart is cleared for that evaluator.
+9. Tracking derives simulated progress from the order record and timestamps.
+
+A preview expires after five minutes. Reuse is rejected. A changed cart requires a new preview.
+
+## Persistence and deployment
+
+SQLite supports local development and testing.
+
+PostgreSQL is used when `DATABASE_URL` is configured. The Vercel build requires PostgreSQL, applies the schema and imports the supplied restaurant and dish catalogue.
+
+The production deployment is hosted on Vercel and connected to Neon PostgreSQL. Its health, database connectivity, evaluator authentication and MCP tool discovery were verified through the production smoke test.
+
+## Trade-offs and limitations
+
+| Decision | Benefit | Trade-off |
+|---|---|---|
+| Shared commerce service | Browser and MCP behavior stay consistent | Changes to shared business logic affect both interfaces |
+| Stateless MCP HTTP transport | No persistent MCP session storage required | Clients must send authentication on each applicable request |
+| Hashed bearer tokens | Raw evaluator tokens are not stored | Lost tokens cannot be recovered; a new token must be issued |
+| Single-use expiring previews | Reduces replay and stale-cart confirmation risk | Users must preview again after changes or expiry |
+| SQLite for local development | Simple setup and portable local testing | Hosted multi-instance deployment requires PostgreSQL |
+| PostgreSQL for hosted deployment | Persistent database shared by serverless instances | Requires connection configuration and database operations |
+| Rule-based assistant fallback | Works without paid model credentials | Natural-language coverage is limited |
+| Optional external AI provider | Can improve conversational flexibility | Adds external dependency, latency and API cost |
+| Simulated ordering | Demonstrates the commerce workflow without real payments | Does not fulfill real restaurant orders |
+| Estimated delivery time | Demonstrates location-aware estimation | Not a live delivery-partner estimate |
 
 ## Evaluation
 
-The evaluation script runs the supplied intents against the local assistant and commerce service. It records elapsed time, tool calls, checks and failures. When the assistant presents options, the harness chooses the first option. Results do not establish production readiness.
+The project includes unit/integration tests, configured conversational evaluation fixtures, browser tests and MCP HTTP tests.
+
+Local evaluation results are evidence for the tested fixtures, not a guarantee of performance against hidden evaluator scenarios.
+
+Production smoke verification established database health, evaluator authentication and detection of all eight required MCP tool names. It does not replace complete hidden-test or external-client verification.

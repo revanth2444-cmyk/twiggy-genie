@@ -1,6 +1,8 @@
-# Entry overview
+# Twiggy Genie Submission
 
-Twiggy Genie is a local food-ordering prototype that connects a conversational workspace and an MCP endpoint to the same commerce tools. The interface shows real tool activity, dish preferences, calculated totals and simulated order progress.
+## Entry overview
+
+Twiggy Genie is a conversational food-discovery and simulated ordering application. It connects a browser Genie and an authenticated MCP endpoint to a shared commerce service.
 
 ## Three-line description
 
@@ -8,18 +10,37 @@ Twiggy Genie lets people explore food and build a meal through an authenticated 
 It uses dietary preferences, budget and delivery estimates to guide recommendations and order previews.
 Each evaluation user receives an isolated cart and order history, with secure order previews and simulated tracking.
 
+## Links
+
+- GitHub: https://github.com/revanth2444-cmyk/twiggy-genie
+- Production: https://twiggy-genie-henna-beta.vercel.app/
+
 ## Demonstration
 
-1. Start the app with `npm run dev` and open the Guided demo link.
-2. Select a spicy preference and find matching meals for the saved profile.
-3. Add a dish, review the calculated total and explicitly confirm the simulated order.
-4. Refresh its status and show the tool trace.
-5. Return to the workspace, open Genie and demonstrate a quantity change or an unavailable request.
+1. Open the browser workspace and guided demo.
+2. Explore restaurants and menus.
+3. Apply dietary preferences and budget constraints.
+4. Add a dish and review the calculated cart.
+5. Preview the order and explicitly confirm the simulated purchase.
+6. Show order progress and the MCP tool workflow.
+
+For external MCP evaluation, create an evaluator using `POST /api/eval/token` and send its bearer token to the `/mcp` endpoint.
 
 ## Evidence
 
-The dataset contains 120 restaurants, 3,000 dishes and 40 intents. The latest food-focused evaluation reports 34 passes, 5 unavailable requests and 1 skipped case. See `docs/evaluation-food.json` for the criteria and evidence. Five browser tests passed. Typecheck, lint and the production build passed.
+- Dataset: 120 restaurants and 3,000 dishes.
+- Automated tests: 19 passed.
+- Configured full evaluation: 40/40 cases passed.
+- Food-focused evaluation: 34 passed, 5 unavailable, 1 skipped.
+- Five Playwright tests passed.
+- Typecheck, lint and production build passed.
+- All eight MCP tools passed local HTTP integration testing.
+- Production smoke test passed: application health, PostgreSQL health, evaluator authentication, 120 restaurants and eight MCP tool names.
 
-## Scope
+The evaluation results represent the configured test fixtures, not a guarantee of hidden evaluator performance.
 
-The current working copy adds evaluation-token issuance, bearer-authenticated MCP access, per-user commerce data and secure single-use order confirmation IDs. Full automated verification is pending because dependency installation was blocked by a registry DNS failure. Remote Neon and public Vercel deployment are not yet verified. Do not describe the entry as fully compliant or publicly deployed until those checks pass.
+## Scope and limitations
+
+This is a simulated food-ordering prototype. It does not process real payments or fulfill restaurant deliveries. Delivery times are estimates. The browser demo uses a local demo workspace rather than a full customer account-management interface. Optional external AI-provider calls and external MCP Inspector compatibility have not been verified.
+
+See `README.md`, `ARCHITECTURE.md`, `docs/API.md` and `AI_USAGE.md` for technical details.

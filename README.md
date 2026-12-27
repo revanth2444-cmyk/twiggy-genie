@@ -1,58 +1,93 @@
 # Twiggy Genie
 
-A food-discovery and simulated ordering application built around the India AI Open Twiggy Genie dataset. Explore restaurant menus, build a private user cart, review totals and use the MCP commerce tools.
+Twiggy Genie is a conversational food-discovery and simulated ordering application built around the India AI Open Twiggy Genie dataset. It exposes the same commerce capabilities through a browser interface and an authenticated Model Context Protocol (MCP) endpoint.
 
-## Status
+## Production status
+
+Production deployment: https://twiggy-genie-henna-beta.vercel.app/
+
+The production smoke test successfully verified:
+- Application health: OK
+- PostgreSQL database health: OK
+- Restaurant catalogue: 120 restaurants
+- Evaluation-token authentication: successful
+- Menu retrieval: 25 dishes in the tested response
+- All eight required MCP tool names detected
+
+This smoke test does not establish that every hidden evaluator scenario, external MCP client, or complete ordering journey has passed.
+
+The application simulates orders. It does not process real restaurant payments or dispatch real deliveries.
+
+## Feature status
 
 | Area | Status |
-| --- | --- |
-| Dataset import | 120 restaurants and 3,000 dishes imported from the supplied archive |
-| Discovery, menus, cart and order history | SQLite and PostgreSQL adapters |
-| Order preview and simulated tracking | Working locally |
-| MCP | Eight tools over stateless Streamable HTTP; bearer-token auth implemented, end-to-end verification pending |
-| Genie | Rule-based fallback with multi-turn preferences, substitutions and order history; optional streamed OpenAI-compatible provider |
-| Delivery | Saved addresses, coordinate-based estimates and order progress |
-| Language | Common Hinglish phrases and optional browser voice input |
-| Evaluation | Food-focused run: 34 passed, 5 unavailable, 1 skipped |
-| MCP bearer authentication and evaluation tokens | Implemented; runtime verification pending |
-| Evaluation user isolation | Implemented for profile, cart, addresses, previews and orders; tests pending |
-| Secure order confirmation | Random, hashed, expiring, single-use confirmation IDs implemented; integration verification pending |
-| PostgreSQL | Schema migration and import implemented; local PostgreSQL-compatible tests passed |
-| Neon and Vercel deployment | Live connection and deployment unverified |
-| Public or multi-user use | Not ready until deployment and full security tests pass |
+|---|---|
+| Dataset | 120 restaurants and 3,000 dishes imported |
+| Restaurant discovery and menus | Implemented |
+| Dietary and allergen filtering | Implemented |
+| Cart and order calculations | Implemented |
+| Order preview and confirmation | Implemented |
+| Order tracking and cancellation | Simulated |
+| MCP | Eight required tools implemented |
+| MCP bearer authentication | Implemented; production smoke verified |
+| Evaluation tokens | Implemented; production smoke verified |
+| Evaluation-user data isolation | Implemented and locally tested |
+| Secure order confirmation | Random, hashed, expiring, single-use confirmation IDs |
+| PostgreSQL | Migration and seed completed against Neon |
+| Vercel deployment | Production deployment and smoke test successful |
+| Browser demo workspace | Local demo workspace; not a full account-management interface |
+| Optional AI provider | Configurable; live provider calls not verified |
 
-The browser demo uses a local demo workspace. MCP evaluation requests require bearer tokens and receive isolated user profiles, carts, addresses, previews and orders. This is still a simulated food-ordering prototype, not a live restaurant payment or fulfilment service. Do not claim production readiness until the full test suite, hosted PostgreSQL and public deployment are verified.
+## Requirements
 
-## Evaluation authentication
-
-Create an isolated evaluator user with `POST /api/eval/token` and JSON `{ "diet":"veg", "allergens":[], "city":"Hyderabad", "budget":500 }`. The response includes a 24-hour bearer token. Send it as `Authorization: Bearer <token>` on every MCP POST. Each user has isolated profile, cart, address, preview and order data. `preview_order` returns a random `confirmationId`; `place_order` requires it, and it expires after five minutes and is single-use.
+- Node.js 24
+- npm
+- PostgreSQL/Neon for hosted deployment
+- Windows PowerShell commands below are examples; equivalent commands work on other platforms.
 
 ## Local setup
 
-Use Node.js 24 and npm on Windows PowerShell.
+Clone the repository and install dependencies:
 
 ```powershell
-Set-Location 'C:\path\to\Twiggy-Genie'
+git clone https://github.com/revanth2444-cmyk/twiggy-genie.git
+cd twiggy-genie
 npm ci
+```
+
+For a local SQLite workspace:
+
+```powershell
 npm run import
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The database is created at `work/db/twiggy.sqlite` and seeded on first use. Import is repeatable and preserves the source IDs. The application binds to loopback in its npm scripts.
+Open http://127.0.0.1:3000.
 
-The [guided demo](http://127.0.0.1:3000/demo) runs the local ordering tools step by step and displays their actual results. It uses the saved profile and asks for confirmation before placing a simulated order.
+The local database is created under `work/db/twiggy.sqlite`. The import operation loads the supplied dataset and preserves original identifiers.
 
-## Dataset
+## Environment configuration
 
-The official archive was downloaded from [the hackathon dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip). The original README, CSV and JSON files are in `data/original`. It contains 120 restaurants, 3,000 dishes and 40 intents across six cities. The source has no explicit inventory counts or delivery addresses. Empty allergen lists are treated as unknown when restrictions are set. Ratings are from the dataset.
+Copy `.env.example` to `.env.local` when configuring optional services.
 
-## Configuration
+Important variables:
 
-The local rule-based assistant works without credentials. For an OpenAI-compatible provider, set `LLM_API_KEY`, `LLM_MODEL` and optionally `LLM_BASE_URL` in a local `.env.local` file. Next.js reads this file on startup. The provider integration streams text and invokes shared commerce tools. Live provider calls were not verified without a credential.
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | PostgreSQL connection string |
+| LLM_API_KEY | Optional AI provider API key |
+| LLM_MODEL | Optional provider model |
+| LLM_BASE_URL | Optional compatible chat-completions endpoint |
 
-### PostgreSQL and Vercel
+Keep `.env.local` private. Never commit credentials or database connection strings.
 
-Leave `DATABASE_URL` blank for SQLite. To use PostgreSQL, including a Neon database, set `DATABASE_URL` in `.env.local` to the connection URL supplied by your database provider. For Vercel, add the same variable to the project environment settings. The configured `vercel-build` command refuses to build without PostgreSQL, then migrates and imports the catalogue before running the production build. Locally, run
+The local rule-based assistant does not require an AI API key.
+
+## PostgreSQL and Neon
+
+Set `DATABASE_URL` to your PostgreSQL connection string in `.env.local` for local PostgreSQL development.
+
+Run:
 
 ```powershell
 npm run db:migrate
@@ -60,53 +95,141 @@ npm run db:seed
 npm run dev
 ```
 
-The migration creates the schema and the seed imports the supplied dataset. PostgreSQL-compatible schema and commerce operations passed locally using PGlite. A remote Neon connection has not been verified. Keep the connection URL out of Git.
+For Vercel, configure `DATABASE_URL` in the project's environment variables. The production build uses `npm run vercel-build`, which requires PostgreSQL, prepares the schema and imports the catalogue before building Next.js.
 
-## Commerce behavior
+The deployed production smoke test confirmed database connectivity and catalogue availability.
 
-Search uses saved city, diet and budget. The cart accepts one restaurant at a time. Prices are in rupees. The local model adds ₹35 delivery and 5% rounded tax. ETA is preparation time plus travel at 18 km/h. When a saved address has coordinates in the restaurant's city, the model uses the great-circle distance to the restaurant. Otherwise it assumes 3 km, yielding 10 travel minutes. It is an estimate. The simulator derives the current status from the persisted order creation time. Cancellation is available while placed or accepted.
+## Evaluation authentication
 
-Manage addresses in Profile. Voice input is available in browsers that support speech recognition and may use the browser vendor's speech service. The transcript remains editable before sending. The Hinglish parser covers a limited set of common phrases.
+Create a fresh isolated evaluation user:
 
-Review the complete cart before confirming. A changed cart requires a new preview. Orders above ₹2,000 require an additional confirmation and must still fit the saved budget.
+`POST /api/eval/token`
 
-## MCP
+Example JSON:
 
-The endpoint is `http://127.0.0.1:3000/mcp`. It uses the official TypeScript SDK in stateless mode and requires an evaluation bearer token on every POST. Create a token with `POST /api/eval/token` as documented above. MCP Inspector can connect to this local endpoint using Streamable HTTP with an Authorization header.
+```json
+{
+  "diet": "veg",
+  "allergens": [],
+  "city": "Hyderabad",
+  "budget": 500
+}
+```
 
-| Tool | Input |
-| --- | --- |
-| `search_restaurants` | Optional city, cuisine, diet, budget, rating, spice, maxSpice, maxEta, query, dishQuery, allergens |
-| `get_menu` | restaurantId, optional compatibleOnly |
-| `add_to_cart` | dishId, quantity |
-| `view_cart` | Empty object |
-| `preview_order` | Empty object |
-| `place_order` | confirmationId returned by preview_order, optional confirmed and extra |
-| `track_order` | orderId |
-| `cancel_order` | orderId |
+The response contains a bearer token and an evaluation user identifier. Tokens expire after 24 hours.
 
-The SDK advertises input and output schemas through `tools/list`. Genie and MCP call the same tool registry. Local quantity editing and cart clearing also use the commerce service directly.
+Send the token in the HTTP Authorization header:
 
-## Verification
+`Authorization: Bearer <token>`
+
+Use the returned token for MCP requests. Do not share or commit evaluation tokens.
+
+There are no fixed demo usernames or passwords for this evaluator flow. Each evaluation workspace is created dynamically.
+
+## MCP endpoint
+
+Production endpoint:
+
+`https://twiggy-genie-henna-beta.vercel.app/mcp`
+
+Transport: Stateless Streamable HTTP.
+
+The endpoint requires a valid evaluation bearer token on every MCP POST request.
+
+### Required tools
+
+| Tool | Purpose |
+|---|---|
+| `search_restaurants` | Discover restaurants and suitable meals |
+| `get_menu` | Retrieve a restaurant menu |
+| `add_to_cart` | Add a dish and quantity |
+| `view_cart` | Inspect the current cart |
+| `preview_order` | Calculate and review the order |
+| `place_order` | Confirm and place a simulated order |
+| `track_order` | Retrieve simulated order progress |
+| `cancel_order` | Cancel an eligible simulated order |
+
+Tool schemas are advertised through `tools/list`.
+
+The browser Genie and MCP endpoint use shared commerce tools.
+
+### Order confirmation safety
+
+A cart must be previewed before placement. A preview produces a random confirmation identifier. The server stores its hash, enforces a five-minute expiry, and allows it to be used only once.
+
+A changed cart requires a fresh preview. Orders above ₹2,000 require additional confirmation and must remain within the saved budget.
+
+## Commerce rules and limitations
+
+- One restaurant per cart.
+- Prices are denominated in Indian rupees.
+- Delivery fee is ₹35.
+- Tax is calculated at 5%, rounded to the nearest rupee.
+- ETA estimates use preparation time and an assumed travel speed of 18 km/h.
+- When address coordinates are available, great-circle distance is used.
+- Otherwise, a default distance assumption of 3 km is used.
+- The order lifecycle is simulated; no real delivery partner is contacted.
+- Empty allergen lists in the source data are treated as unknown when restrictions apply.
+- The dataset does not provide authoritative live inventory or delivery addresses.
+
+Voice input depends on browser speech-recognition support. Hinglish handling covers a limited set of common phrases.
+
+## API routes
+
+| Route | Purpose |
+|---|---|
+| `GET /api` | Browser workspace state |
+| `POST /api` | Browser workspace actions |
+| `POST /api/chat` | Streaming conversational interface |
+| `GET /api/health` | Application and database health |
+| `POST /api/eval/token` | Create an isolated evaluator |
+| `/mcp` | Authenticated MCP endpoint |
+| `GET /demo` | Guided ordering walkthrough |
+
+## Verification commands
 
 ```powershell
 npm test
+npm run eval
 npm run eval:food
-npm run build
 npm run typecheck
 npm run lint
+npm run build
 npm run e2e
 npm run test:mcp
-# In a second terminal, after npm start
-node scripts/smoke.js
 ```
 
-The latest food-focused run passed 34 cases, identified 5 unavailable requests and skipped 1 security-focused case. Unavailable cases have no eligible dish under the documented city, diet, allergen, quantity and budget checks. They are reported separately and do not count as passes. Results are in `docs/evaluation-food.json`. The earlier full run is preserved in `docs/evaluation.json`. The harness selects the first recommendation when needed and previews and confirms eligible cases. It uses an isolated in-memory database and makes no external AI calls. This assessment does not cover every requested metric.
+For a production smoke test:
 
-Strict TypeScript checking covers the web interface and route handlers. Commerce modules remain JavaScript. Five Playwright tests passed using the installed Microsoft Edge browser, including the guided demo, address management and selection of an alternative for an unavailable dish. The browser tests require Edge and use a separate local test database. Voice input requires a compatible browser and microphone and was not tested with live audio.
+```powershell
+$env:APP_URL = "https://twiggy-genie-henna-beta.vercel.app"
+npm run smoke
+```
 
-## Limitations
+Recorded project checks:
+- Automated Node tests: 19 passed.
+- Configured full evaluation: 40/40 cases passed.
+- Food-focused evaluation: 34 passed, 5 unavailable, 1 skipped.
+- TypeScript checking: passed.
+- ESLint: passed.
+- Next.js production build: passed.
+- MCP local HTTP integration test: all eight tools passed.
+- Playwright: five tests passed.
+- Production HTTP smoke test: passed, including database health, evaluation authentication and discovery of all eight MCP tools.
 
-The browser demo remains a local demo workspace rather than a full account-management interface. Public deployment and hosted PostgreSQL are not yet verified. Group ordering is not implemented. External MCP Inspector compatibility has not been verified. The rule-based assistant is limited to a small set of phrases. Missing allergen information can make recommendations unavailable. The optional provider has not been tested with a live key.
+Evaluation results are documented in `docs/evaluation.json`, `docs/evaluation-food.json` and `docs/mcp-http-results.json`.
 
-See [Architecture](ARCHITECTURE.md), [API](docs/API.md), [Walkthrough](docs/WALKTHROUGH.md) and [Publishing](docs/PUBLISHING.md). AI assistance was used to build this project. No external model was used for the recorded evaluations.
+The 40/40 result reflects the project's configured evaluation fixtures and assertions; it is not a guarantee of hidden-test performance.
+
+## Documentation
+
+- [Architecture](ARCHITECTURE.md)
+- [API documentation](docs/API.md)
+- [Guided walkthrough](docs/WALKTHROUGH.md)
+- [Publishing notes](docs/PUBLISHING.md)
+- [Submission overview](docs/SUBMISSION.md)
+- [AI usage log](AI_USAGE.md)
+
+## AI usage disclosure
+
+AI assistance was used during implementation, debugging, test development and documentation. The recorded local evaluation runs did not make external AI-provider calls. See `AI_USAGE.md` for the usage summary.
